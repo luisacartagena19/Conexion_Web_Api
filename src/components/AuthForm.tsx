@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -9,6 +9,7 @@ import { UserRole } from '../types';
 import { toast } from "sonner";
 import { PasswordRecoveryEmail } from './PasswordRecoveryEmail';
 import { PasswordResetForm } from './PasswordResetForm';
+import * as apiService from '../services/api';
 
 interface AuthFormProps {
   onSuccess?: () => void;
@@ -76,25 +77,30 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
       return;
     }
 
+    const emailTrimmed = recoveryData.email.trim();
+
     try {
-      // Simular envío de email de recuperación
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Generar token de seguridad simulado
-      const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-      setResetToken(token);
-      
-      setSuccess('Se ha enviado un email con las instrucciones para recuperar tu contraseña. Revisa tu bandeja de entrada y spam.');
-      setSentEmail(recoveryData.email); // Guardar el email enviado
-      setShowEmailPreview(true);
-      
-      toast.success('Email de recuperación enviado', {
-        description: 'Revisa tu bandeja de entrada para continuar con el proceso.'
+      // Llamada real al servicio de recuperación de la API
+      await apiService.forgotPassword({ correo: emailTrimmed });
+
+      // Ya no generamos un token falso. El usuario ingresará el que llega al correo.
+      setResetToken('');
+
+      setSuccess('Se ha enviado un código de recuperación a tu correo. Por favor, ingrésalo a continuación.');
+      setSentEmail(emailTrimmed);
+
+      // Saltamos la simulación del email y vamos directo al formulario de reset
+      setShowPasswordReset(true);
+
+      toast.success('Código enviado', {
+        description: 'Revisa tu bandeja de entrada (y la carpeta de spam).'
       });
-    } catch (err) {
-      setError('Error al enviar el email de recuperación. Intenta nuevamente.');
-      toast.error('Error al enviar email', {
-        description: 'No se pudo enviar el email de recuperación.'
+    } catch (err: any) {
+      console.error('Error en forgotPassword:', err);
+      const errorMessage = err.response?.data?.message || err.response?.data || err.message || 'Error desconocido';
+      setError(`Error: ${errorMessage}. Verifica que el correo sea correcto e intenta de nuevo.`);
+      toast.error('Error', {
+        description: `No se pudo enviar la solicitud: ${typeof errorMessage === 'string' ? errorMessage : 'Error del servidor'}`
       });
     } finally {
       setIsLoading(false);
@@ -116,7 +122,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     setRecoveryData({ email: '' });
     setSentEmail('');
     setResetToken('');
-    
+
     toast.success('¡Contraseña actualizada!', {
       description: 'Ya puedes iniciar sesión con tu nueva contraseña.'
     });
@@ -155,17 +161,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
     );
   }
 
-  // Si estamos mostrando la simulación del email, mostrar el componente correspondiente
-  if (showEmailPreview && !showPasswordReset) {
-    return (
-      <PasswordRecoveryEmail
-        userEmail={sentEmail}
-        onResetPassword={handleGoToPasswordReset}
-        onClose={handleCloseEmailPreview}
-      />
-    );
-  }
-
   return (
     <div className="min-h-screen bg-black flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -193,27 +188,27 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                     </AlertDescription>
                   </Alert>
                 )}
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="username" className="text-white">Documento o Email</Label>
                   <Input
                     id="username"
                     type="text"
                     value={loginData.username}
-                    onChange={(e) => setLoginData({...loginData, username: e.target.value})}
+                    onChange={(e) => setLoginData({ ...loginData, username: e.target.value })}
                     className="bg-gray-800 border-gray-600 text-white"
                     placeholder="Documento de identidad o correo electrónico"
                     required
                   />
                 </div>
-                
+
                 <div className="space-y-2 mb-8">
                   <Label htmlFor="password" className="text-white">Contraseña</Label>
                   <Input
                     id="password"
                     type="password"
                     value={loginData.password}
-                    onChange={(e) => setLoginData({...loginData, password: e.target.value})}
+                    onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
                     className="bg-gray-800 border-gray-600 text-white"
                     placeholder="Ingresa tu contraseña"
                     required
@@ -221,8 +216,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col space-y-3">
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   className="w-full bg-yellow-400 hover:bg-yellow-600 text-black"
                   disabled={isLoading}
                 >
@@ -264,14 +259,14 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                     </AlertDescription>
                   </Alert>
                 )}
-                
+
                 <div className="space-y-2">
                   <Label htmlFor="recovery-email" className="text-white">Email</Label>
                   <Input
                     id="recovery-email"
                     type="email"
                     value={recoveryData.email}
-                    onChange={(e) => setRecoveryData({...recoveryData, email: e.target.value})}
+                    onChange={(e) => setRecoveryData({ ...recoveryData, email: e.target.value })}
                     className="bg-gray-800 border-gray-600 text-white"
                     placeholder="correo@ejemplo.com"
                     required
@@ -286,8 +281,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ onSuccess }) => {
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col space-y-2">
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   className="w-full bg-yellow-500 hover:bg-yellow-600 text-black"
                   disabled={isLoading}
                 >

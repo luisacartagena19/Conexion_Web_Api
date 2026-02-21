@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { AuthProvider } from "./contexts/AuthContext";
+import { useAuth } from "./hooks/useAuth";
 import { CartProvider } from "./contexts/CartContext";
 import { LandingPage } from "./components/LandingPage";
 import { Toaster } from "sonner";
@@ -17,9 +18,11 @@ const AppContent: React.FC = () => {
     if (isAuthenticated && user) {
       const isAdminOrEmployee =
         user.role.name === "Administrador" ||
-        user.role.name === "Empleado";
-      const isClient = user.role.name === "Cliente";
-      
+        user.role.name === "Admin" ||
+        user.role.name === "Empleado" ||
+        user.role.permissions?.some((p: any) => p.name === 'Ver Dashboard');
+      const isClient = user.role.name === "Cliente" && !user.role.permissions?.some((p: any) => p.name === 'Ver Dashboard');
+
       if (isAdminOrEmployee) {
         setShouldRedirectToAdmin(true);
         setShouldRedirectToShop(false);

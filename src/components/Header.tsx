@@ -8,20 +8,22 @@ import logoImage from 'figma:asset/da58514cc4a62145203981edd12b890ba8690130.png'
 
 interface HeaderProps {
   onMenuToggle: () => void;
-  currentView: 'home' | 'shop' | 'profile' | 'admin' | 'auth' | 'cart' | 'checkout';
-  onNavigate: (view: 'home' | 'shop' | 'profile' | 'admin' | 'auth' | 'cart' | 'checkout') => void;
+  currentView: 'home' | 'shop' | 'profile' | 'admin' | 'auth' | 'cart' | 'checkout' | 'pedidos';
+  onNavigate: (view: 'home' | 'shop' | 'profile' | 'admin' | 'auth' | 'cart' | 'checkout' | 'pedidos') => void;
   user: any;
   isAuthenticated: boolean;
   canAccessAdmin: boolean;
+  onAdminNavigate?: (view: string) => void;
 }
 
-export function Header({ onMenuToggle, currentView, onNavigate, user, isAuthenticated, canAccessAdmin }: HeaderProps) {
+export function Header({ onMenuToggle, currentView, onNavigate, user, isAuthenticated, canAccessAdmin, onAdminNavigate }: HeaderProps) {
   const { getCartItemCount } = useCart();
 
   const getRoleIcon = () => {
     if (!user) return null;
     switch (user.role.name) {
-      case 'Administrador': return '👑';
+      case 'Administrador':
+      case 'Admin': return '👑';
       case 'Empleado': return '💼';
       default: return '👤';
     }
@@ -41,11 +43,11 @@ export function Header({ onMenuToggle, currentView, onNavigate, user, isAuthenti
             <Menu className="h-6 w-6" />
           </Button>
           <div className="flex items-center cursor-pointer" onClick={() => onNavigate('home')}>
-            <img 
-              src={logoImage} 
-              alt="VaperMedellín Logo" 
+            <img
+              src={logoImage}
+              alt="VaperMedellín Logo"
               className="h-16 w-auto object-contain"
-              style={{ 
+              style={{
                 filter: 'drop-shadow(0 0 0 transparent)',
                 backgroundColor: 'transparent'
               }}
@@ -55,15 +57,15 @@ export function Header({ onMenuToggle, currentView, onNavigate, user, isAuthenti
 
         {/* Navegación central - Desktop */}
         <div className="hidden lg:flex items-center gap-6">
-          <Button 
-            variant={currentView === 'home' ? 'default' : 'ghost'} 
+          <Button
+            variant={currentView === 'home' ? 'default' : 'ghost'}
             className="text-[rgb(0,0,0)] hover:text-yellow-500 bg-[rgb(240,177,0,100)]"
             onClick={() => onNavigate('home')}
           >
             Inicio
           </Button>
-          <Button 
-            variant={currentView === 'shop' ? 'default' : 'ghost'} 
+          <Button
+            variant={currentView === 'shop' ? 'default' : 'ghost'}
             className="text-[rgb(0,0,0)] hover:text-yellow-500 bg-[rgb(240,177,0,100)]"
             onClick={() => onNavigate('shop')}
           >
@@ -83,8 +85,8 @@ export function Header({ onMenuToggle, currentView, onNavigate, user, isAuthenti
           </div>
 
           {/* Carrito */}
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             className="relative text-black hover:text-yellow-500"
             onClick={() => onNavigate('cart')}
           >
@@ -109,8 +111,8 @@ export function Header({ onMenuToggle, currentView, onNavigate, user, isAuthenti
               </div>
             </div>
           ) : (
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               className="flex items-center gap-2 text-black hover:text-yellow-500 bg-[rgb(240,177,0,100)]"
               onClick={() => onNavigate('auth')}
             >

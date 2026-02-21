@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
+import * as apiService from '../services/api';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Alert, AlertDescription } from './ui/alert';
 import { Progress } from './ui/progress';
-import { 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  CheckCircle, 
-  XCircle, 
+import {
+  Lock,
+  Eye,
+  EyeOff,
+  CheckCircle,
+  XCircle,
   Shield,
   ArrowLeft,
   Timer,
@@ -39,16 +40,17 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
   onCancel
 }) => {
   const [formData, setFormData] = useState({
+    code: resetToken || '',
     newPassword: '',
     confirmPassword: ''
   });
-  
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [timeLeft, setTimeLeft] = useState(3600); // 1 hora en segundos
-  
+
   // Simulación del tiempo de expiración
   useEffect(() => {
     const timer = setInterval(() => {
@@ -156,18 +158,22 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
     setIsLoading(true);
 
     try {
-      // Simular llamada al API
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+      // Llamada real al servicio de restablecimiento de contraseña de la API
+      await apiService.resetPassword({
+        correo: userEmail,
+        codigo: formData.code,
+        nuevaContraseña: formData.newPassword
+      });
+
       toast.success('¡Contraseña actualizada exitosamente!', {
         description: 'Ahora puedes iniciar sesión con tu nueva contraseña.'
       });
 
       onSuccess();
     } catch (err) {
-      setError('Error al actualizar la contraseña. Intenta nuevamente.');
+      setError('El código es inválido o ha expirado. Por favor, verifica el código enviado a tu correo e intenta de nuevo.');
       toast.error('Error al cambiar contraseña', {
-        description: 'No se pudo actualizar la contraseña. Inténtalo de nuevo.'
+        description: 'No se pudo actualizar la contraseña. Revisa el código e inténtalo de nuevo.'
       });
     } finally {
       setIsLoading(false);
@@ -210,7 +216,7 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
               <AlertDescription className={isExpired ? 'text-red-800 dark:text-red-200' : 'text-amber-800 dark:text-amber-200'}>
                 <div className="flex items-center justify-between">
                   <span>
-                    {isExpired ? 'Enlace expirado' : 'Tiempo restante:'}
+                    {isExpired ? 'Enlace expirado' : 'Tiempo restante del código:'}
                   </span>
                   <span className="font-mono font-semibold">
                     {isExpired ? '00:00:00' : formatTime(timeLeft)}
@@ -218,9 +224,9 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
                 </div>
                 {isExpired && (
                   <div className="mt-2 text-sm">
-                    Por seguridad, este enlace solo es válido por 1 hora. 
-                    <Button 
-                      variant="link" 
+                    Por seguridad, el código solo es válido por 1 hora.
+                    <Button
+                      variant="link"
                       className="p-0 h-auto text-red-600 dark:text-red-400 underline"
                       onClick={onCancel}
                     >
@@ -242,6 +248,23 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
                 </Alert>
               )}
 
+              {/* Código de recuperación */}
+              <div className="space-y-2">
+                <Label htmlFor="code">Código de recuperación</Label>
+                <Input
+                  id="code"
+                  type="text"
+                  value={formData.code}
+                  onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                  placeholder="Ingresa el código enviado a tu correo"
+                  disabled={isExpired || isLoading}
+                  required
+                />
+                <p className="text-[10px] text-gray-500">
+                  Ingresa el código que recibiste en tu email (revisa también spam).
+                </p>
+              </div>
+
               {/* Nueva contraseña */}
               <div className="space-y-2">
                 <Label htmlFor="newPassword">Nueva contraseña</Label>
@@ -250,8 +273,8 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
                     id="newPassword"
                     type={showPassword ? 'text' : 'password'}
                     value={formData.newPassword}
-                    onChange={(e) => setFormData({...formData, newPassword: e.target.value})}
-                    placeholder="Ingresa tu nueva contraseña"
+                    onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
+                    placeholder="Mínimo 8 caracteres"
                     className="pr-10"
                     disabled={isExpired || isLoading}
                     required
@@ -279,17 +302,16 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
                       <span className="text-sm text-gray-600 dark:text-gray-300">
                         Fortaleza:
                       </span>
-                      <span className={`text-sm font-medium ${
-                        passwordStrength.score >= 4 ? 'text-green-600' :
+                      <span className={`text-sm font-medium ${passwordStrength.score >= 4 ? 'text-green-600' :
                         passwordStrength.score >= 3 ? 'text-blue-600' :
-                        passwordStrength.score >= 2 ? 'text-yellow-600' :
-                        'text-red-600'
-                      }`}>
+                          passwordStrength.score >= 2 ? 'text-yellow-600' :
+                            'text-red-600'
+                        }`}>
                         {passwordStrength.label}
                       </span>
                     </div>
-                    <Progress 
-                      value={(passwordStrength.score / 5) * 100} 
+                    <Progress
+                      value={(passwordStrength.score / 5) * 100}
                       className="h-2"
                     />
                     {passwordStrength.feedback.length > 0 && (
@@ -314,8 +336,8 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
                     id="confirmPassword"
                     type={showConfirmPassword ? 'text' : 'password'}
                     value={formData.confirmPassword}
-                    onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
-                    placeholder="Confirma tu nueva contraseña"
+                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    placeholder="Repite la contraseña"
                     className="pr-10"
                     disabled={isExpired || isLoading}
                     required
@@ -358,9 +380,7 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
                   <div className="text-sm space-y-1">
                     <div className="font-medium">Recomendaciones de seguridad:</div>
                     <div>• Usa una combinación de letras, números y símbolos</div>
-                    <div>• Evita información personal (nombres, fechas)</div>
                     <div>• No reutilices contraseñas de otras cuentas</div>
-                    <div>• Considera usar un gestor de contraseñas</div>
                   </div>
                 </AlertDescription>
               </Alert>
@@ -396,12 +416,6 @@ export const PasswordResetForm: React.FC<PasswordResetFormProps> = ({
                 </Button>
               </div>
             </form>
-
-            {/* Token info (solo para demo) */}
-            <div className="text-xs text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-gray-800 p-3 rounded">
-              <div className="font-medium mb-1">Token de seguridad:</div>
-              <code className="font-mono break-all">{resetToken.substring(0, 40)}...</code>
-            </div>
           </CardContent>
         </Card>
 

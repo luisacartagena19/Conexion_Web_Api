@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { Button } from "./ui/button";
 import {
   Card,
@@ -935,10 +935,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
   useEffect(() => {
     if (activeAdminView) {
       setActiveView(activeAdminView);
-    } else if (user?.role.name === "Cliente") {
-      setActiveView("tienda");
     } else if (hasPermission("Ver Dashboard")) {
       setActiveView("dashboard");
+    } else if (user?.role.name === "Cliente") {
+      setActiveView("tienda");
     } else if (hasPermission("Gestionar Usuarios")) {
       setActiveView("usuarios");
     } else if (hasPermission("Gestionar Pedidos")) {
@@ -981,12 +981,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
   };
 
   const hasPermission = (permissionName: string) => {
+    if (user.role.name === "Administrador" || user.role.name === "Admin") return true;
     return user.role.permissions.some(
       (p) => p.name === permissionName,
     );
   };
 
-  const isClient = user.role.name === "Cliente";
+  const isClient = user.role.name === "Cliente" && !hasPermission("Ver Dashboard");
 
   const getViewTitle = () => {
     if (detailView) {

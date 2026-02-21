@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useUsers } from '../contexts/AuthContext';
+import { useUsers } from '../hooks/useUsers';
 import { User, Role, UserRole } from '../types';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';

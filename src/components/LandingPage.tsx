@@ -11,7 +11,7 @@ import { AuthForm } from './AuthForm';
 import { TiendaCliente } from './TiendaCliente';
 import { UserProfile } from './UserProfile';
 import { Dashboard } from './Dashboard';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { Dialog, DialogContent } from './ui/dialog';
 import { PedidosCliente } from './PedidosCliente';
 
@@ -21,10 +21,10 @@ interface LandingPageProps {
   onResetRedirection?: () => void;
 }
 
-export const LandingPage: React.FC<LandingPageProps> = ({ 
+export const LandingPage: React.FC<LandingPageProps> = ({
   shouldRedirectToAdmin = false,
   shouldRedirectToShop = false,
-  onResetRedirection 
+  onResetRedirection
 }) => {
   const { user, isAuthenticated } = useAuth();
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
@@ -34,23 +34,42 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   // Redirección automática para admin/empleado después del login
   useEffect(() => {
     if (shouldRedirectToAdmin && isAuthenticated && user) {
-      const isAdminOrEmployee = user.role.name === 'Administrador' || user.role.name === 'Empleado';
+      const isAdminOrEmployee =
+        user.role.name === 'Administrador' ||
+        user.role.name === 'Admin' ||
+        user.role.name === 'Empleado' ||
+        user.role.permissions?.some((p: any) => p.name === 'Ver Dashboard');
+
       if (isAdminOrEmployee) {
-        setCurrentView('admin');
-        setActiveAdminView('dashboard');
+        // Solo redirigir si no estamos ya en el panel admin
+        if (currentView !== 'admin') {
+          setCurrentView('admin');
+          setActiveAdminView('dashboard');
+        }
+
+        // Notificar que la redirección ya se procesó
+        if (onResetRedirection) {
+          onResetRedirection();
+        }
       }
     }
-  }, [shouldRedirectToAdmin, isAuthenticated, user]);
+  }, [shouldRedirectToAdmin, isAuthenticated, user, currentView, onResetRedirection]);
 
   // Redirección automática para clientes después del login
   useEffect(() => {
     if (shouldRedirectToShop && isAuthenticated && user) {
       const isClient = user.role.name === 'Cliente';
       if (isClient) {
-        setCurrentView('shop');
+        if (currentView !== 'shop') {
+          setCurrentView('shop');
+        }
+
+        if (onResetRedirection) {
+          onResetRedirection();
+        }
       }
     }
-  }, [shouldRedirectToShop, isAuthenticated, user]);
+  }, [shouldRedirectToShop, isAuthenticated, user, currentView, onResetRedirection]);
 
   const toggleSideMenu = () => {
     setIsSideMenuOpen(!isSideMenuOpen);
@@ -59,12 +78,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const handleNavigation = (view: 'home' | 'shop' | 'profile' | 'admin' | 'auth' | 'cart' | 'checkout' | 'pedidos') => {
     setCurrentView(view);
     setIsSideMenuOpen(false);
-    
+
     // Si navega al admin, resetear la vista administrativa al dashboard
     if (view === 'admin') {
       setActiveAdminView('dashboard');
     }
-    
+
     // Resetear la redirección automática cuando el usuario navega manualmente
     if (onResetRedirection) {
       onResetRedirection();
@@ -77,7 +96,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   const canAccessAdmin = () => {
     if (!isAuthenticated || !user) return false;
-    return user.role.name === 'Administrador' || user.role.name === 'Empleado';
+    return user.role.name === 'Administrador' ||
+      user.role.name === 'Admin' ||
+      user.role.name === 'Empleado' ||
+      user.role.permissions?.some((p: any) => p.name === 'Ver Dashboard');
   };
 
   const handleAuthSuccess = () => {
@@ -91,14 +113,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         return <ProductCatalog />;
       case 'cart':
         return (
-          <ShoppingCart 
+          <ShoppingCart
             onCheckout={() => setCurrentView('checkout')}
             onContinueShopping={() => setCurrentView('shop')}
           />
         );
       case 'checkout':
         return (
-          <Checkout 
+          <Checkout
             onBack={() => setCurrentView('cart')}
             onSuccess={() => setCurrentView('shop')}
           />
@@ -107,7 +129,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         return isAuthenticated ? <UserProfile /> : <AuthForm onSuccess={handleAuthSuccess} />;
       case 'admin':
         return canAccessAdmin() ? (
-          <Dashboard 
+          <Dashboard
             onAdminNavigate={handleAdminNavigation}
             activeAdminView={activeAdminView}
           />
@@ -137,7 +159,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Header 
+      <Header
         onMenuToggle={toggleSideMenu}
         currentView={currentView}
         onNavigate={handleNavigation}
@@ -146,8 +168,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         canAccessAdmin={canAccessAdmin()}
         onAdminNavigate={handleAdminNavigation}
       />
-      
-      <SideMenu 
+
+      <SideMenu
         isOpen={isSideMenuOpen}
         onClose={() => setIsSideMenuOpen(false)}
         currentView={currentView}

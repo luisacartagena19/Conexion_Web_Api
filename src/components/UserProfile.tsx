@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
@@ -7,11 +7,11 @@ import { Label } from './ui/label';
 import { Badge } from './ui/badge';
 import { Alert, AlertDescription } from './ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-import { 
-  User, 
-  Mail, 
-  Calendar, 
-  Shield, 
+import {
+  User,
+  Mail,
+  Calendar,
+  Shield,
   Save,
   Eye,
   EyeOff,
@@ -26,7 +26,7 @@ export const UserProfile: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
-  
+
   const [profileData, setProfileData] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -141,7 +141,7 @@ export const UserProfile: React.FC = () => {
                 )}
               </div>
             </CardHeader>
-            
+
             <CardContent className="space-y-6 pt-6">
               {success && (
                 <Alert className="border-yellow-400 bg-yellow-50">
@@ -157,7 +157,7 @@ export const UserProfile: React.FC = () => {
                   <Input
                     id="firstName"
                     value={profileData.firstName}
-                    onChange={(e) => setProfileData({...profileData, firstName: e.target.value})}
+                    onChange={(e) => setProfileData({ ...profileData, firstName: e.target.value })}
                     disabled={!isEditing}
                     className="bg-gray-50 border-gray-300 text-gray-900 disabled:opacity-50"
                   />
@@ -168,7 +168,7 @@ export const UserProfile: React.FC = () => {
                   <Input
                     id="lastName"
                     value={profileData.lastName}
-                    onChange={(e) => setProfileData({...profileData, lastName: e.target.value})}
+                    onChange={(e) => setProfileData({ ...profileData, lastName: e.target.value })}
                     disabled={!isEditing}
                     className="bg-gray-50 border-gray-300 text-gray-900 disabled:opacity-50"
                   />
@@ -180,7 +180,7 @@ export const UserProfile: React.FC = () => {
                 <Input
                   id="username"
                   value={profileData.username}
-                  onChange={(e) => setProfileData({...profileData, username: e.target.value})}
+                  onChange={(e) => setProfileData({ ...profileData, username: e.target.value })}
                   disabled={!isEditing}
                   className="bg-gray-50 border-gray-300 text-gray-900 disabled:opacity-50"
                 />
@@ -192,7 +192,7 @@ export const UserProfile: React.FC = () => {
                   id="email"
                   type="email"
                   value={profileData.email}
-                  onChange={(e) => setProfileData({...profileData, email: e.target.value})}
+                  onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                   disabled={!isEditing}
                   className="bg-gray-50 border-gray-300 text-gray-900 disabled:opacity-50"
                 />
@@ -245,7 +245,7 @@ export const UserProfile: React.FC = () => {
                 Cambia tu contraseña para mantener tu cuenta segura
               </CardDescription>
             </CardHeader>
-            
+
             <CardContent className="space-y-6 pt-6">
               {success && (
                 <Alert className="border-yellow-400 bg-yellow-50">
@@ -270,7 +270,7 @@ export const UserProfile: React.FC = () => {
                     id="currentPassword"
                     type={showPassword ? "text" : "password"}
                     value={passwordData.currentPassword}
-                    onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
+                    onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
                     placeholder="Ingresa tu contraseña actual"
                     className="bg-gray-50 border-gray-300 text-gray-900"
                   />
@@ -292,7 +292,7 @@ export const UserProfile: React.FC = () => {
                   id="newPassword"
                   type="password"
                   value={passwordData.newPassword}
-                  onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
+                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
                   placeholder="Ingresa tu nueva contraseña"
                   className="bg-gray-50 border-gray-300 text-gray-900"
                 />
@@ -304,7 +304,7 @@ export const UserProfile: React.FC = () => {
                   id="confirmPassword"
                   type="password"
                   value={passwordData.confirmPassword}
-                  onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
+                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
                   placeholder="Confirma tu nueva contraseña"
                   className="bg-gray-50 border-gray-300 text-gray-900"
                 />
@@ -358,7 +358,7 @@ export const UserProfile: React.FC = () => {
                 Información sobre tu rol y permisos en el sistema
               </CardDescription>
             </CardHeader>
-            
+
             <CardContent className="space-y-6 pt-6">
               <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 rounded-lg border border-gray-200">
                 <h4 className="text-yellow-700 font-semibold mb-3">Descripción del Rol:</h4>
@@ -385,7 +385,7 @@ export const UserProfile: React.FC = () => {
               <Alert className="border-yellow-400/40 bg-yellow-50">
                 <Shield className="h-4 w-4 text-yellow-600" />
                 <AlertDescription className="text-gray-700">
-                  Los permisos son gestionados por los administradores del sistema. 
+                  Los permisos son gestionados por los administradores del sistema.
                   Si necesitas acceso adicional, contacta a tu administrador.
                 </AlertDescription>
               </Alert>

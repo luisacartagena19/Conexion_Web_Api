@@ -71,6 +71,7 @@ export interface AuthContextType {
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => void;
   register: (userData: RegisterData) => Promise<boolean>;
+  refreshSession: () => Promise<void>;
 }
 
 export interface CambioEstadoCategoria {
@@ -104,5 +105,56 @@ export interface ImageneDto {
   idImagen: number;
   urlimagen: string;
   productoId?: number;
+}
+
+// DTOs de la API
+export interface UsuarioDto {
+  id: number;
+  nombres: string;
+  apellidos: string;
+  correo: string;
+  contraseña?: string;
+  tipoDocumento: string;
+  numeroDocumento: string;
+  telefono: string;
+  ciudad: string;
+  direccion: string;
+  barrio: string;
+  fechaNacimiento: string;
+  estadoUsuario: boolean;
+  rolId: number;
+}
+
+export interface RolDto {
+  id: number;
+  nombreRol: string;
+  descripcion: string;
+  estadoRol: boolean | null;
+}
+
+export interface PermisoDto {
+  id: number;
+  nombrePermiso: string;
+  descripcion: string;
+  modulo: string;
+  estado: boolean;
+}
+
+export interface RolPermisoDto {
+  id: number;
+  rolId: number;
+  permisoId: number;
+  permiso?: PermisoDto;
+  rol?: RolDto;
+}
+
+export interface ForgotPasswordRequest {
+  correo: string;
+}
+
+export interface ResetPasswordRequest {
+  correo: string;
+  codigo: string;
+  nuevaContraseña: string;
 }
 

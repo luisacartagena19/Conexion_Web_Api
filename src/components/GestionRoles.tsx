@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useUsers } from '../contexts/AuthContext';
+import { useUsers } from '../hooks/useUsers';
 import { Role } from '../types';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
@@ -9,8 +9,8 @@ import { Badge } from './ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { toast } from "sonner";
 import { Switch } from './ui/switch';
-import { 
-  Shield, 
+import {
+  Shield,
   Crown,
   Briefcase,
   UserCircle,
@@ -20,7 +20,7 @@ import {
   Eye,
   Search
 } from 'lucide-react';
-import { 
+import {
   Pagination,
   PaginationContent,
   PaginationItem,
@@ -33,44 +33,45 @@ import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { RoleDetailDialog } from './RoleDetailDialog';
 
 export const GestionRoles: React.FC = () => {
-  const { 
+  const {
     users,
-    roles, 
+    roles,
     permissions,
     createRole,
     updateRole,
     deleteRole,
-    toggleRoleStatus
+    toggleRoleStatus,
+    isLoading
   } = useUsers();
-  
+
   const [isCreateRoleDialogOpen, setIsCreateRoleDialogOpen] = useState(false);
   const [isEditRoleDialogOpen, setIsEditRoleDialogOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<Role | null>(null);
-  
+
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(1);
   const [rolesPerPage] = useState(10); // Roles por página
-  
+
   // Estados para búsqueda
   const [searchTerm, setSearchTerm] = useState('');
-  
+
   // Estados para búsqueda de permisos
   const [permissionSearchTerm, setPermissionSearchTerm] = useState('');
   const [editPermissionSearchTerm, setEditPermissionSearchTerm] = useState('');
-  
+
   // Estados para dialogs de confirmación y detalle
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [roleToView, setRoleToView] = useState<Role | null>(null);
-  
+
   const [newRole, setNewRole] = useState({
     name: '',
     description: '',
     isActive: true,
     permissions: [] as string[]
   });
-  
+
   const [editRole, setEditRole] = useState({
     name: '',
     description: '',
@@ -93,9 +94,9 @@ export const GestionRoles: React.FC = () => {
   const currentRoles = filteredRoles.slice(startIndex, endIndex);
 
   // Función para cambiar el estado del rol
-  const handleToggleRoleStatus = (roleId: string, roleName: string, currentStatus: boolean) => {
+  const handleToggleRoleStatus = async (roleId: string, roleName: string, currentStatus: boolean) => {
     try {
-      toggleRoleStatus(roleId);
+      await toggleRoleStatus(roleId);
       toast.success("Estado actualizado", {
         description: `El rol "${roleName}" ha sido ${!currentStatus ? 'activado' : 'desactivado'}.`,
         duration: 3000,
@@ -114,7 +115,7 @@ export const GestionRoles: React.FC = () => {
     setDetailDialogOpen(true);
   };
 
-  const handleCreateRole = () => {
+  const handleCreateRole = async () => {
     if (!newRole.name.trim()) {
       toast.error("Error de validación", {
         description: "El nombre del rol es obligatorio.",
@@ -133,8 +134,8 @@ export const GestionRoles: React.FC = () => {
     };
 
     try {
-      createRole(role);
-      
+      await createRole(role);
+
       // Limpiar formulario
       setNewRole({
         name: '',
@@ -142,12 +143,12 @@ export const GestionRoles: React.FC = () => {
         isActive: true,
         permissions: []
       });
-      
+
       // Limpiar búsqueda de permisos
       setPermissionSearchTerm('');
-      
+
       setIsCreateRoleDialogOpen(false);
-      
+
       // Toast de confirmación
       toast.success("Rol creado", {
         description: `El rol "${role.name}" ha sido creado exitosamente.`,
@@ -174,7 +175,7 @@ export const GestionRoles: React.FC = () => {
     setIsEditRoleDialogOpen(true);
   };
 
-  const handleUpdateRole = () => {
+  const handleUpdateRole = async () => {
     if (!editingRole || !editRole.name.trim()) {
       toast.error("Error de validación", {
         description: "El nombre del rol es obligatorio.",
@@ -194,12 +195,12 @@ export const GestionRoles: React.FC = () => {
     };
 
     try {
-      updateRole(updatedRole);
+      await updateRole(updatedRole);
       setEditingRole(null);
       // Limpiar búsqueda de permisos
       setEditPermissionSearchTerm('');
       setIsEditRoleDialogOpen(false);
-      
+
       // Toast de confirmación
       toast.success("Rol actualizado", {
         description: `El rol "${updatedRole.name}" ha sido actualizado correctamente.`,
@@ -218,17 +219,17 @@ export const GestionRoles: React.FC = () => {
     setDeleteDialogOpen(true);
   };
 
-  const confirmDeleteRole = () => {
+  const confirmDeleteRole = async () => {
     if (roleToDelete) {
       try {
-        deleteRole(roleToDelete.id);
-        
+        await deleteRole(roleToDelete.id);
+
         // Toast de confirmación de eliminación
         toast.success("Rol eliminado", {
           description: `El rol "${roleToDelete.name}" ha sido eliminado del sistema.`,
           duration: 3000,
         });
-        
+
         setRoleToDelete(null);
       } catch (error: any) {
         toast.error("Error al eliminar el rol", {
@@ -319,10 +320,10 @@ export const GestionRoles: React.FC = () => {
                 Administra los roles del sistema y sus permisos asociados
               </CardDescription>
             </div>
-            
-            <Dialog 
-              open={isCreateRoleDialogOpen} 
-              onOpenChange={(open) => {
+
+            <Dialog
+              open={isCreateRoleDialogOpen}
+              onOpenChange={(open: boolean) => {
                 setIsCreateRoleDialogOpen(open);
                 // Limpiar búsqueda cuando se cierra el modal
                 if (!open) {
@@ -343,40 +344,40 @@ export const GestionRoles: React.FC = () => {
                     Define un nuevo rol y asigna los permisos correspondientes.
                   </DialogDescription>
                 </DialogHeader>
-                
+
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
                     <Label htmlFor="role-name">Nombre del Rol *</Label>
                     <Input
                       id="role-name"
                       value={newRole.name}
-                      onChange={(e) => setNewRole({...newRole, name: e.target.value})}
+                      onChange={(e) => setNewRole({ ...newRole, name: e.target.value })}
                       placeholder="Ej: Supervisor, Gerente, etc."
                     />
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label htmlFor="role-description">Descripción</Label>
                     <Input
                       id="role-description"
                       value={newRole.description}
-                      onChange={(e) => setNewRole({...newRole, description: e.target.value})}
+                      onChange={(e) => setNewRole({ ...newRole, description: e.target.value })}
                       placeholder="Describe las responsabilidades de este rol"
                     />
                   </div>
-                  
+
                   <div className="flex items-center space-x-2">
                     <Switch
                       id="role-active"
                       checked={newRole.isActive}
-                      onCheckedChange={(checked) => setNewRole({...newRole, isActive: checked})}
+                      onCheckedChange={(checked: boolean) => setNewRole({ ...newRole, isActive: checked })}
                     />
                     <Label htmlFor="role-active">Rol activo</Label>
                   </div>
-                  
+
                   <div className="space-y-3">
                     <Label>Permisos del Rol</Label>
-                    
+
                     {/* Búsqueda de permisos */}
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -387,7 +388,7 @@ export const GestionRoles: React.FC = () => {
                         className="pl-10"
                       />
                     </div>
-                    
+
                     <div className="max-h-60 overflow-y-auto border rounded-lg p-3 space-y-3">
                       {Object.keys(filteredCreatePermissions).length === 0 ? (
                         <p className="text-sm text-gray-500 text-center py-4">
@@ -419,20 +420,23 @@ export const GestionRoles: React.FC = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setIsCreateRoleDialogOpen(false)}>
                     Cancelar
                   </Button>
-                  <Button  onClick={handleCreateRole}>
-                    Crear Rol
+                  <Button
+                    onClick={handleCreateRole}
+                    disabled={isLoading || !newRole.name.trim()}
+                  >
+                    {isLoading ? "Creando..." : "Crear Rol"}
                   </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
           </div>
         </CardHeader>
-        
+
         <CardContent>
           {/* Búsqueda de roles */}
           <div className="relative mb-4">
@@ -478,34 +482,47 @@ export const GestionRoles: React.FC = () => {
                         <Switch
                           checked={role.isActive}
                           onCheckedChange={() => handleToggleRoleStatus(role.id, role.name, role.isActive)}
+                          disabled={
+                            isLoading || 
+                            role.name === 'Administrador' || 
+                            role.name === 'Admin' || 
+                            (role.isActive && getUserCountByRole(role.name) > 0)
+                          }
+                          title={
+                            role.name === 'Administrador' || role.name === 'Admin' 
+                              ? "No se puede desactivar un rol administrativo" 
+                              : (role.isActive && getUserCountByRole(role.name) > 0)
+                                ? `El rol "${role.name}" tiene ${getUserCountByRole(role.name)} usuarios asignados. Reasigna los usuarios antes de desactivarlo.`
+                                : ""
+                          }
                         />
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex space-x-2">
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => handleViewRoleDetail(role)}
                           title="Ver detalles"
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => handleEditRole(role)}
-                          title={role.name === 'Administrador' ? 'No se puede editar el rol de Administrador' : 'Editar rol'}
-                          disabled={role.name === 'Administrador'}
+                          title={role.name === 'Administrador' || role.name === 'Admin' ? 'No se puede editar el rol de Administrador' : 'Editar rol'}
+                          disabled={role.name === 'Administrador' || role.name === 'Admin'}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleDeleteRole(role)}
-                          title={role.name === 'Administrador' ? 'No se puede eliminar un administrador' : 'Eliminar rol'}
-                          disabled={role.name === 'Administrador'}
+                          title={role.name === 'Administrador' || role.name === 'Admin' ? 'No se puede eliminar un administrador' : 'Eliminar rol'}
+                          disabled={role.name === 'Administrador' || role.name === 'Admin'}
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
@@ -522,21 +539,23 @@ export const GestionRoles: React.FC = () => {
             <Pagination>
               <PaginationContent>
                 <PaginationItem>
-                  <PaginationPrevious 
+                  <PaginationPrevious
+                    size="default"
                     onClick={() => currentPage > 1 && handlePageChange(Math.max(1, currentPage - 1))}
                     className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
                   >
                     Anterior
                   </PaginationPrevious>
                 </PaginationItem>
-                
+
                 {Array.from({ length: displayPages }, (_, i) => i + 1).map((page) => {
                   const hasContent = page <= totalPages;
                   const isCurrentPage = currentPage === page;
-                  
+
                   return (
                     <PaginationItem key={page}>
                       <PaginationLink
+                        size="icon"
                         onClick={() => hasContent && handlePageChange(page)}
                         isActive={isCurrentPage}
                         className={`
@@ -544,16 +563,16 @@ export const GestionRoles: React.FC = () => {
                           ${isCurrentPage && hasContent ? '' : ''}
                           ${!hasContent ? 'bg-gray-100 border-gray-200' : ''}
                         `}
-                        disabled={!hasContent}
                       >
                         {page}
                       </PaginationLink>
                     </PaginationItem>
                   );
                 })}
-                
+
                 <PaginationItem>
-                  <PaginationNext 
+                  <PaginationNext
+                    size="default"
                     onClick={() => currentPage < totalPages && handlePageChange(Math.min(totalPages, currentPage + 1))}
                     className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
                   >
@@ -572,9 +591,9 @@ export const GestionRoles: React.FC = () => {
       </Card>
 
       {/* Dialog para editar rol */}
-      <Dialog 
-        open={isEditRoleDialogOpen} 
-        onOpenChange={(open) => {
+      <Dialog
+        open={isEditRoleDialogOpen}
+        onOpenChange={(open: boolean) => {
           setIsEditRoleDialogOpen(open);
           // Limpiar búsqueda cuando se cierra el modal
           if (!open) {
@@ -589,7 +608,7 @@ export const GestionRoles: React.FC = () => {
               Modifica la información y permisos del rol seleccionado.
             </DialogDescription>
           </DialogHeader>
-          
+
           {editingRole && (
             <div className="space-y-4 py-4">
               <div className="space-y-2">
@@ -597,31 +616,31 @@ export const GestionRoles: React.FC = () => {
                 <Input
                   id="edit-role-name"
                   value={editRole.name}
-                  onChange={(e) => setEditRole({...editRole, name: e.target.value})}
+                  onChange={(e) => setEditRole({ ...editRole, name: e.target.value })}
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="edit-role-description">Descripción</Label>
                 <Input
                   id="edit-role-description"
                   value={editRole.description}
-                  onChange={(e) => setEditRole({...editRole, description: e.target.value})}
+                  onChange={(e) => setEditRole({ ...editRole, description: e.target.value })}
                 />
               </div>
-              
+
               <div className="flex items-center space-x-2">
                 <Switch
                   id="edit-role-active"
                   checked={editRole.isActive}
-                  onCheckedChange={(checked) => setEditRole({...editRole, isActive: checked})}
+                  onCheckedChange={(checked: boolean) => setEditRole({ ...editRole, isActive: checked })}
                 />
                 <Label htmlFor="edit-role-active">Rol activo</Label>
               </div>
-              
+
               <div className="space-y-3">
                 <Label>Permisos del Rol</Label>
-                
+
                 {/* Búsqueda de permisos */}
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -632,7 +651,7 @@ export const GestionRoles: React.FC = () => {
                     className="pl-10"
                   />
                 </div>
-                
+
                 <div className="max-h-60 overflow-y-auto border rounded-lg p-3 space-y-3">
                   {Object.keys(filteredEditPermissions).length === 0 ? (
                     <p className="text-sm text-gray-500 text-center py-4">
@@ -665,13 +684,17 @@ export const GestionRoles: React.FC = () => {
               </div>
             </div>
           )}
-          
+
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditRoleDialogOpen(false)}>
               Cancelar
             </Button>
-            <Button className="bg-yellow-400 hover:bg-yellow-500 text-black border-none" onClick={handleUpdateRole}>
-              Actualizar Rol
+            <Button
+              className="bg-yellow-400 hover:bg-yellow-500 text-black border-none"
+              onClick={handleUpdateRole}
+              disabled={isLoading || !editRole.name.trim()}
+            >
+              {isLoading ? "Actualizando..." : "Actualizar Rol"}
             </Button>
           </DialogFooter>
         </DialogContent>

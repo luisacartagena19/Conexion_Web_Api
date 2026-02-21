@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useUsers } from '../contexts/AuthContext';
+import { useUsers } from '../hooks/useUsers';
 import { User, UserRole } from '../types';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from "sonner";
 import { ConfirmDeleteDialog } from './ConfirmDeleteDialog';
 import { Switch } from './ui/switch';
-import { 
+import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -22,12 +22,12 @@ import {
   PaginationPrevious,
 } from './ui/pagination';
 import { ScrollArea } from './ui/scroll-area';
-import { 
-  Users, 
+import {
+  Users,
 
-  Eye, 
-  Edit, 
-  Trash2, 
+  Eye,
+  Edit,
+  Trash2,
   Crown,
   Briefcase,
   UserCircle,
@@ -37,14 +37,14 @@ import {
 } from 'lucide-react';
 
 export const GestionUsuarios: React.FC = () => {
-  const { 
-    users, 
-    roles, 
-    updateUser, 
-    deleteUser, 
+  const {
+    users,
+    roles,
+    updateUser,
+    deleteUser,
     createUser
   } = useUsers();
-  
+
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all'); // Nuevo filtro de estado
@@ -55,11 +55,11 @@ export const GestionUsuarios: React.FC = () => {
   const [isEditUserDialogOpen, setIsEditUserDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  
+
   // Estados para el dialog de confirmación
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
-  
+
   // Estado simplificado para crear usuario (solo documento, nombre, apellido, correo)
   const [newUser, setNewUser] = useState({
     documento: '',
@@ -100,14 +100,14 @@ export const GestionUsuarios: React.FC = () => {
 
   const filteredUsers = users.filter(user => {
     const matchesSearch = user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    
+      user.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchTerm.toLowerCase());
+
     const matchesRole = roleFilter === 'all' || user.role.name === roleFilter;
-    
+
     const matchesStatus = statusFilter === 'all' || user.isActive === (statusFilter === 'active');
-    
+
     return matchesSearch && matchesRole && matchesStatus;
   });
 
@@ -121,7 +121,7 @@ export const GestionUsuarios: React.FC = () => {
 
   const handleCreateUser = () => {
     const roleObj = roles.find(r => r.name === newUser.role) || roles[2];
-    
+
     createUser({
       username: newUser.documento, // Usar documento como username
       email: newUser.email,
@@ -156,7 +156,7 @@ export const GestionUsuarios: React.FC = () => {
       role: 'Cliente',
       isActive: true
     });
-    
+
     setIsCreateDialogOpen(false);
   };
 
@@ -181,7 +181,7 @@ export const GestionUsuarios: React.FC = () => {
   const handleUpdateUser = () => {
     if (editingUser) {
       const roleObj = roles.find(r => r.name === editUserData.role) || editingUser.role;
-      
+
       const updatedUser = {
         ...editingUser,
         username: editUserData.documento, // NUEVO: Actualizar username con nuevo documento
@@ -201,7 +201,7 @@ export const GestionUsuarios: React.FC = () => {
       setEditingUser(null);
       setIsEditUserDialogOpen(false);
       resetEditUserForm();
-      
+
       // Toast de confirmación de éxito
       toast.success("Usuario actualizado", {
         description: `Los datos de ${updatedUser.firstName} ${updatedUser.lastName} han sido actualizados correctamente.`,
@@ -234,13 +234,13 @@ export const GestionUsuarios: React.FC = () => {
   const confirmDeleteUser = () => {
     if (userToDelete) {
       deleteUser(userToDelete.id);
-      
+
       // Toast de confirmación de eliminación
       toast.success("Usuario eliminado", {
         description: `${userToDelete.firstName} ${userToDelete.lastName} ha sido eliminado del sistema.`,
         duration: 3000,
       });
-      
+
       setUserToDelete(null);
     }
   };
@@ -280,7 +280,7 @@ export const GestionUsuarios: React.FC = () => {
                 Administra usuarios del sistema y sus roles asignados
               </CardDescription>
             </div>
-            
+
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-[rgb(21,93,252)] hover:bg-blue-700 w-full lg:w-auto">
@@ -295,139 +295,139 @@ export const GestionUsuarios: React.FC = () => {
                     Completa los datos básicos para crear un nuevo usuario en el sistema.
                   </DialogDescription>
                 </DialogHeader>
-                
+
                 <ScrollArea className="max-h-[60vh] pr-4">
                   <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="create-tipoDocumento">Tipo de Documento *</Label>
+                        <Select
+                          value={newUser.tipoDocumento}
+                          onValueChange={(value: 'T.I' | 'C.C') => setNewUser({ ...newUser, tipoDocumento: value })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccionar tipo" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="T.I">Tarjeta de Identidad (T.I)</SelectItem>
+                            <SelectItem value="C.C">Cédula de Ciudadanía (C.C)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="create-documento">Número de Documento *</Label>
+                        <Input
+                          id="create-documento"
+                          value={newUser.documento}
+                          onChange={(e) => setNewUser({ ...newUser, documento: e.target.value })}
+                          placeholder="Número de documento"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="create-firstName">Nombre *</Label>
+                        <Input
+                          id="create-firstName"
+                          value={newUser.firstName}
+                          onChange={(e) => setNewUser({ ...newUser, firstName: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="create-lastName">Apellido *</Label>
+                        <Input
+                          id="create-lastName"
+                          value={newUser.lastName}
+                          onChange={(e) => setNewUser({ ...newUser, lastName: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
                     <div className="space-y-2">
-                      <Label htmlFor="create-tipoDocumento">Tipo de Documento *</Label>
-                      <Select 
-                        value={newUser.tipoDocumento} 
-                        onValueChange={(value: 'T.I' | 'C.C') => setNewUser({...newUser, tipoDocumento: value})}
+                      <Label htmlFor="create-fechaNacimiento">Fecha de Nacimiento *</Label>
+                      <Input
+                        id="create-fechaNacimiento"
+                        type="date"
+                        value={newUser.fechaNacimiento}
+                        onChange={(e) => setNewUser({ ...newUser, fechaNacimiento: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="create-email">Email *</Label>
+                      <Input
+                        id="create-email"
+                        type="email"
+                        value={newUser.email}
+                        onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+                        placeholder="correo@ejemplo.com"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="create-telefono">Teléfono *</Label>
+                      <Input
+                        id="create-telefono"
+                        value={newUser.telefono}
+                        onChange={(e) => setNewUser({ ...newUser, telefono: e.target.value })}
+                        placeholder="Número de teléfono"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="create-direccion">Dirección *</Label>
+                      <Input
+                        id="create-direccion"
+                        value={newUser.direccion}
+                        onChange={(e) => setNewUser({ ...newUser, direccion: e.target.value })}
+                        placeholder="Dirección"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="create-barrio">Barrio *</Label>
+                      <Input
+                        id="create-barrio"
+                        value={newUser.barrio}
+                        onChange={(e) => setNewUser({ ...newUser, barrio: e.target.value })}
+                        placeholder="Barrio"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="create-role">Rol *</Label>
+                      <Select
+                        value={newUser.role}
+                        onValueChange={(value: UserRole) => setNewUser({ ...newUser, role: value })}
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Seleccionar tipo" />
+                          <SelectValue placeholder="Selecciona un rol" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="T.I">Tarjeta de Identidad (T.I)</SelectItem>
-                          <SelectItem value="C.C">Cédula de Ciudadanía (C.C)</SelectItem>
+                          {roles.filter(role => role.isActive).map((role) => (
+                            <SelectItem key={role.id} value={role.name as UserRole}>
+                              {role.name}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="create-documento">Número de Documento *</Label>
-                      <Input
-                        id="create-documento"
-                        value={newUser.documento}
-                        onChange={(e) => setNewUser({...newUser, documento: e.target.value})}
-                        placeholder="Número de documento"
+
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="create-active"
+                        checked={newUser.isActive}
+                        onCheckedChange={(checked) => setNewUser({ ...newUser, isActive: checked })}
                       />
+                      <Label htmlFor="create-active">Usuario Activo</Label>
                     </div>
-                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="space-y-2">
-                      <Label htmlFor="create-firstName">Nombre *</Label>
-                      <Input
-                        id="create-firstName"
-                        value={newUser.firstName}
-                        onChange={(e) => setNewUser({...newUser, firstName: e.target.value})}
-                      />
+                    <div className="text-xs text-gray-500 bg-gray-50 p-3 rounded">
+                      <div className="mb-1">ℹ️ <strong>Información:</strong></div>
+                      <div>• Se asignará una contraseña temporal "temp123"</div>
+                      <div>• El documento se usará como nombre de usuario</div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="create-lastName">Apellido *</Label>
-                      <Input
-                        id="create-lastName"
-                        value={newUser.lastName}
-                        onChange={(e) => setNewUser({...newUser, lastName: e.target.value})}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="create-fechaNacimiento">Fecha de Nacimiento *</Label>
-                    <Input
-                      id="create-fechaNacimiento"
-                      type="date"
-                      value={newUser.fechaNacimiento}
-                      onChange={(e) => setNewUser({...newUser, fechaNacimiento: e.target.value})}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="create-email">Email *</Label>
-                    <Input
-                      id="create-email"
-                      type="email"
-                      value={newUser.email}
-                      onChange={(e) => setNewUser({...newUser, email: e.target.value})}
-                      placeholder="correo@ejemplo.com"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="create-telefono">Teléfono *</Label>
-                    <Input
-                      id="create-telefono"
-                      value={newUser.telefono}
-                      onChange={(e) => setNewUser({...newUser, telefono: e.target.value})}
-                      placeholder="Número de teléfono"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="create-direccion">Dirección *</Label>
-                    <Input
-                      id="create-direccion"
-                      value={newUser.direccion}
-                      onChange={(e) => setNewUser({...newUser, direccion: e.target.value})}
-                      placeholder="Dirección"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="create-barrio">Barrio *</Label>
-                    <Input
-                      id="create-barrio"
-                      value={newUser.barrio}
-                      onChange={(e) => setNewUser({...newUser, barrio: e.target.value})}
-                      placeholder="Barrio"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="create-role">Rol *</Label>
-                    <Select 
-                      value={newUser.role} 
-                      onValueChange={(value: UserRole) => setNewUser({...newUser, role: value})}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecciona un rol" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {roles.filter(role => role.isActive).map((role) => (
-                          <SelectItem key={role.id} value={role.name as UserRole}>
-                            {role.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <Switch
-                      id="create-active"
-                      checked={newUser.isActive}
-                      onCheckedChange={(checked) => setNewUser({...newUser, isActive: checked})}
-                    />
-                    <Label htmlFor="create-active">Usuario Activo</Label>
-                  </div>
-
-                  <div className="text-xs text-gray-500 bg-gray-50 p-3 rounded">
-                    <div className="mb-1">ℹ️ <strong>Información:</strong></div>
-                    <div>• Se asignará una contraseña temporal "temp123"</div>
-                    <div>• El documento se usará como nombre de usuario</div>
-                  </div>
                   </div>
                 </ScrollArea>
 
@@ -443,7 +443,7 @@ export const GestionUsuarios: React.FC = () => {
             </Dialog>
           </div>
         </CardHeader>
-        
+
         <CardContent className="space-y-4">
           {/* Search and filters */}
           <div className="flex flex-col sm:flex-row gap-4">
@@ -456,7 +456,7 @@ export const GestionUsuarios: React.FC = () => {
                 className="pl-9"
               />
             </div>
-            
+
             <Select value={statusFilter} onValueChange={setStatusFilter}>
               <SelectTrigger className="w-full sm:w-48">
                 <Filter className="h-4 w-4 mr-2" />
@@ -514,25 +514,25 @@ export const GestionUsuarios: React.FC = () => {
                     </TableCell>
                     <TableCell>
                       <div className="flex space-x-2">
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => handleViewUserDetail(user)}
                           title="Ver detalle"
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        <Button 
-                          variant="outline" 
+                        <Button
+                          variant="outline"
                           size="sm"
                           onClick={() => handleEditUser(user)}
                           title="Editar usuario"
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => handleDeleteUser(user)}
                           title={user.role.name === 'Administrador' ? 'No se puede eliminar un administrador' : 'Eliminar usuario'}
                           disabled={user.role.name === 'Administrador'}
@@ -552,18 +552,18 @@ export const GestionUsuarios: React.FC = () => {
             <Pagination>
               <PaginationContent>
                 <PaginationItem>
-                  <PaginationPrevious 
+                  <PaginationPrevious
                     onClick={() => currentPage > 1 && handlePageChange(Math.max(1, currentPage - 1))}
                     className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
                   >
                     Anterior
                   </PaginationPrevious>
                 </PaginationItem>
-                
+
                 {Array.from({ length: displayPages }, (_, i) => i + 1).map((page) => {
                   const hasContent = page <= totalPages;
                   const isCurrentPage = currentPage === page;
-                  
+
                   return (
                     <PaginationItem key={page}>
                       <PaginationLink
@@ -581,9 +581,9 @@ export const GestionUsuarios: React.FC = () => {
                     </PaginationItem>
                   );
                 })}
-                
+
                 <PaginationItem>
-                  <PaginationNext 
+                  <PaginationNext
                     onClick={() => currentPage < totalPages && handlePageChange(Math.min(totalPages, currentPage + 1))}
                     className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
                   >
@@ -610,138 +610,138 @@ export const GestionUsuarios: React.FC = () => {
               Modifica la información del usuario seleccionado.
             </DialogDescription>
           </DialogHeader>
-          
+
           {editingUser && (
             <ScrollArea className="max-h-[60vh] pr-4">
               <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-tipoDocumento">Tipo de Documento</Label>
+                    <Select
+                      value={editUserData.tipoDocumento}
+                      onValueChange={(value: 'T.I' | 'C.C') => setEditUserData({ ...editUserData, tipoDocumento: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccionar tipo" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="T.I">Tarjeta de Identidad (T.I)</SelectItem>
+                        <SelectItem value="C.C">Cédula de Ciudadanía (C.C)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-documento">Número de Documento</Label>
+                    <Input
+                      id="edit-documento"
+                      value={editUserData.documento}
+                      onChange={(e) => setEditUserData({ ...editUserData, documento: e.target.value })}
+                      placeholder="Número de documento"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-firstName">Nombre</Label>
+                    <Input
+                      id="edit-firstName"
+                      value={editUserData.firstName}
+                      onChange={(e) => setEditUserData({ ...editUserData, firstName: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-lastName">Apellido</Label>
+                    <Input
+                      id="edit-lastName"
+                      value={editUserData.lastName}
+                      onChange={(e) => setEditUserData({ ...editUserData, lastName: e.target.value })}
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="edit-tipoDocumento">Tipo de Documento</Label>
-                  <Select 
-                    value={editUserData.tipoDocumento} 
-                    onValueChange={(value: 'T.I' | 'C.C') => setEditUserData({...editUserData, tipoDocumento: value})}
+                  <Label htmlFor="edit-email">Email</Label>
+                  <Input
+                    id="edit-email"
+                    type="email"
+                    value={editUserData.email}
+                    onChange={(e) => setEditUserData({ ...editUserData, email: e.target.value })}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-telefono">Teléfono</Label>
+                  <Input
+                    id="edit-telefono"
+                    value={editUserData.telefono}
+                    onChange={(e) => setEditUserData({ ...editUserData, telefono: e.target.value })}
+                    placeholder="Número de teléfono"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-direccion">Dirección</Label>
+                  <Input
+                    id="edit-direccion"
+                    value={editUserData.direccion}
+                    onChange={(e) => setEditUserData({ ...editUserData, direccion: e.target.value })}
+                    placeholder="Dirección"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-barrio">Barrio</Label>
+                  <Input
+                    id="edit-barrio"
+                    value={editUserData.barrio}
+                    onChange={(e) => setEditUserData({ ...editUserData, barrio: e.target.value })}
+                    placeholder="Barrio"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-fechaNacimiento">Fecha de Nacimiento</Label>
+                  <Input
+                    id="edit-fechaNacimiento"
+                    type="date"
+                    value={editUserData.fechaNacimiento}
+                    onChange={(e) => setEditUserData({ ...editUserData, fechaNacimiento: e.target.value })}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-role">Rol</Label>
+                  <Select
+                    value={editUserData.role}
+                    onValueChange={(value: UserRole) => setEditUserData({ ...editUserData, role: value })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Seleccionar tipo" />
+                      <SelectValue placeholder="Selecciona un rol" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="T.I">Tarjeta de Identidad (T.I)</SelectItem>
-                      <SelectItem value="C.C">Cédula de Ciudadanía (C.C)</SelectItem>
+                      {roles.filter(role => role.isActive).map((role) => (
+                        <SelectItem key={role.id} value={role.name as UserRole}>
+                          {role.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="edit-documento">Número de Documento</Label>
-                  <Input
-                    id="edit-documento"
-                    value={editUserData.documento}
-                    onChange={(e) => setEditUserData({...editUserData, documento: e.target.value})}
-                    placeholder="Número de documento"
+
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    checked={editUserData.isActive}
+                    onCheckedChange={(checked) => setEditUserData({ ...editUserData, isActive: checked })}
                   />
+                  <Label>Usuario Activo</Label>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label htmlFor="edit-firstName">Nombre</Label>
-                  <Input
-                    id="edit-firstName"
-                    value={editUserData.firstName}
-                    onChange={(e) => setEditUserData({...editUserData, firstName: e.target.value})}
-                  />
+                <div className="text-xs text-gray-500 bg-yellow-50 p-3 rounded border border-yellow-200">
+                  <div className="mb-1">⚠️ <strong>Atención:</strong></div>
+                  <div>• Cambiar el documento actualizará el nombre de usuario</div>
+                  <div>• Asegúrate de que el nuevo documento sea correcto</div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="edit-lastName">Apellido</Label>
-                  <Input
-                    id="edit-lastName"
-                    value={editUserData.lastName}
-                    onChange={(e) => setEditUserData({...editUserData, lastName: e.target.value})}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-email">Email</Label>
-                <Input
-                  id="edit-email"
-                  type="email"
-                  value={editUserData.email}
-                  onChange={(e) => setEditUserData({...editUserData, email: e.target.value})}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-telefono">Teléfono</Label>
-                <Input
-                  id="edit-telefono"
-                  value={editUserData.telefono}
-                  onChange={(e) => setEditUserData({...editUserData, telefono: e.target.value})}
-                  placeholder="Número de teléfono"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-direccion">Dirección</Label>
-                <Input
-                  id="edit-direccion"
-                  value={editUserData.direccion}
-                  onChange={(e) => setEditUserData({...editUserData, direccion: e.target.value})}
-                  placeholder="Dirección"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-barrio">Barrio</Label>
-                <Input
-                  id="edit-barrio"
-                  value={editUserData.barrio}
-                  onChange={(e) => setEditUserData({...editUserData, barrio: e.target.value})}
-                  placeholder="Barrio"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-fechaNacimiento">Fecha de Nacimiento</Label>
-                <Input
-                  id="edit-fechaNacimiento"
-                  type="date"
-                  value={editUserData.fechaNacimiento}
-                  onChange={(e) => setEditUserData({...editUserData, fechaNacimiento: e.target.value})}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-role">Rol</Label>
-                <Select 
-                  value={editUserData.role} 
-                  onValueChange={(value: UserRole) => setEditUserData({...editUserData, role: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecciona un rol" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roles.filter(role => role.isActive).map((role) => (
-                      <SelectItem key={role.id} value={role.name as UserRole}>
-                        {role.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <Switch
-                  checked={editUserData.isActive}
-                  onCheckedChange={(checked) => setEditUserData({...editUserData, isActive: checked})}
-                />
-                <Label>Usuario Activo</Label>
-              </div>
-              
-              <div className="text-xs text-gray-500 bg-yellow-50 p-3 rounded border border-yellow-200">
-                <div className="mb-1">⚠️ <strong>Atención:</strong></div>
-                <div>• Cambiar el documento actualizará el nombre de usuario</div>
-                <div>• Asegúrate de que el nuevo documento sea correcto</div>
-              </div>
               </div>
             </ScrollArea>
           )}
@@ -770,7 +770,7 @@ export const GestionUsuarios: React.FC = () => {
               Información completa del usuario seleccionado
             </DialogDescription>
           </DialogHeader>
-          
+
           {selectedUser && (
             <ScrollArea className="max-h-[60vh] pr-4">
               <div className="grid gap-4 py-4">
@@ -778,9 +778,9 @@ export const GestionUsuarios: React.FC = () => {
                   <div className="space-y-2">
                     <Label className="text-sm font-medium text-gray-500">Tipo de Documento</Label>
                     <div className="p-2 bg-gray-100 rounded text-sm text-gray-700">
-                      {selectedUser.tipoDocumento === 'T.I' ? 'Tarjeta de Identidad (T.I)' : 
-                       selectedUser.tipoDocumento === 'C.C' ? 'Cédula de Ciudadanía (C.C)' : 
-                       'C.C (Por defecto)'}
+                      {selectedUser.tipoDocumento === 'T.I' ? 'Tarjeta de Identidad (T.I)' :
+                        selectedUser.tipoDocumento === 'C.C' ? 'Cédula de Ciudadanía (C.C)' :
+                          'C.C (Por defecto)'}
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -841,7 +841,7 @@ export const GestionUsuarios: React.FC = () => {
                   </div>
                 </div>
 
-                
+
 
                 <div className="space-y-2">
                   <Label className="text-sm font-medium text-gray-500">Rol</Label>
